@@ -1,5 +1,4 @@
-FROM golang:1.20.8-bookworm AS build-stage
-# FROM golang:1.21.1-bookworm
+FROM golang:1.25.14-bookworm AS build-stage
 
 WORKDIR /app
 

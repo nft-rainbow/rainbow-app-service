@@ -260,13 +260,13 @@ var (
 			if !checkDiscordChannel(i.ChannelID, i.GuildID) {
 				return
 			}
-			s.ChannelMessageSend(i.ChannelID, fmt.Sprintf(i.Interaction.Member.User.Mention()+guide))
+			s.ChannelMessageSend(i.ChannelID, i.Interaction.Member.User.Mention()+guide)
 		},
 		"create": func(s *discordgo.Session, i *discordgo.InteractionCreate) {
 			if !checkDiscordChannel(i.ChannelID, i.GuildID) {
 				return
 			}
-			s.ChannelMessageSend(i.ChannelID, fmt.Sprintf(i.Interaction.Member.User.Mention()+anywebH5))
+			s.ChannelMessageSend(i.ChannelID, i.Interaction.Member.User.Mention()+anywebH5)
 		},
 	}
 )
