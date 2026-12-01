@@ -1,8 +1,6 @@
 package models
 
 import (
-	"fmt"
-
 	"github.com/mcuadros/go-defaults"
 	"github.com/nft-rainbow/rainbow-app-service/models/enums"
 )
@@ -149,12 +147,15 @@ func FindActivitiesOfUserBotServers(rainbowUserId uint, cond *FindBotServerActiv
 		return nil, err
 	}
 
-	filters := fmt.Sprintf("b.rainbow_user_id=%v and b.social_tool=%v and c.contract_address!=\"\"", rainbowUserId, uint(*socialTool))
+	whereSQL := "b.rainbow_user_id=? and b.social_tool=? and c.contract_address<>''"
+	args := []interface{}{rainbowUserId, uint(*socialTool)}
 	if cond.ActivityName != nil {
-		filters += fmt.Sprintf(" and a.name like \"%%%s%%\"", *cond.ActivityName)
+		whereSQL += " and a.name like ?"
+		args = append(args, "%"+*cond.ActivityName+"%")
 	}
 	if cond.ContractAddress != nil {
-		filters += fmt.Sprintf(" and c.contract_address=\"%s\"", *cond.ContractAddress)
+		whereSQL += " and c.contract_address=?"
+		args = append(args, *cond.ContractAddress)
 	}
 
 	fields := "b.rainbow_user_id,b.social_tool,b.raw_server_id,b.server_name,b.owner_social_id," +
@@ -168,16 +169,17 @@ func FindActivitiesOfUserBotServers(rainbowUserId uint, cond *FindBotServerActiv
 		"left join activities as a on p.activity_id=a.id " +
 		"left join contracts as c on a.contract_raw_id=c.contract_raw_id"
 
-	itemsSql := fmt.Sprintf("select %s from  %s  where %s order by p.id desc limit %v,%v", fields, joins, filters, cond.Offset(), cond.Limit)
-	countSql := fmt.Sprintf("select %s from  %s  where %s order by p.id desc", "count(*)", joins, filters)
+	itemsSQL := "select " + fields + " from " + joins + " where " + whereSQL + " order by p.id desc limit ?,?"
+	itemArgs := append(append([]interface{}{}, args...), cond.Offset(), cond.Limit)
+	countSQL := "select count(*) from " + joins + " where " + whereSQL
 
 	var result FindBotServerActivitiesResult
 
-	if err := db.Debug().Raw(itemsSql).Scan(&result.Items).Error; err != nil {
+	if err := db.Debug().Raw(itemsSQL, itemArgs...).Scan(&result.Items).Error; err != nil {
 		return nil, err
 	}
 
-	if err := db.Raw(countSql).Scan(&result.Count).Error; err != nil {
+	if err := db.Raw(countSQL, args...).Scan(&result.Count).Error; err != nil {
 		return nil, err
 	}
 	return &result, nil
