@@ -1,7 +1,6 @@
 package main
 
 import (
-	"crypto/tls"
 	"fmt"
 	"log"
 	"net/http"
@@ -62,8 +61,7 @@ func initDiscordBot() {
 	proxy, _ := url.Parse(viper.GetString("proxy"))
 
 	tr := &http.Transport{
-		Proxy:           http.ProxyURL(proxy),
-		TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
+		Proxy: http.ProxyURL(proxy),
 	}
 	s.Client.Transport = tr
 	s.Dialer.Proxy = http.ProxyURL(proxy)

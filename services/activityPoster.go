@@ -52,13 +52,7 @@ func drawPoster(templatePath string, fontPath string,
 	}
 
 	drawHeadPic := func() error {
-		resp, err := http.Get(activityPicUrl)
-		if err != nil {
-			return err
-		}
-		defer resp.Body.Close()
-
-		imgData, err := ioutil.ReadAll(resp.Body)
+		imgData, err := readActivityPicture(activityPicUrl)
 		if err != nil {
 			return err
 		}
